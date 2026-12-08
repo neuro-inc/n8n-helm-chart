@@ -36,6 +36,10 @@ def parse_postgres_connection_string(
 
     # Extract components
 
+    if not credentials.pgbouncer_host:
+        err = "PostgreSQL credentials require a pgbouncer_host"
+        raise ValueError(err)
+
     return {
         "user": credentials.user,
         "host": credentials.pgbouncer_host,

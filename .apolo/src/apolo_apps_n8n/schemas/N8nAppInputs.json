@@ -41,7 +41,7 @@
       "x-is-configurable": true,
       "x-meta-type": "inline",
       "x-title": "Apolo Files Path",
-      "x-type": "ApoloFilesFile"
+      "x-type": "ApoloFilesPath"
     },
     "ApoloSecret": {
       "properties": {
@@ -91,7 +91,7 @@
       "properties": {
         "min_replicas": {
           "default": 1,
-          "minimum": 0,
+          "minimum": 1,
           "title": "Min Replicas",
           "type": "integer",
           "x-description": "Set the minimum number of replicas for your deployment.",
@@ -206,8 +206,16 @@
           "x-title": "Postgres Port"
         },
         "pgbouncer_host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
           "title": "Pgbouncer Host",
-          "type": "string",
           "x-description": "Host of the PGBouncer instance.",
           "x-is-advanced-field": false,
           "x-is-configurable": true,
@@ -215,9 +223,17 @@
           "x-title": "PGBouncer Host"
         },
         "pgbouncer_port": {
-          "exclusiveMinimum": 0,
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
           "title": "Pgbouncer Port",
-          "type": "integer",
           "x-description": "Port of the PGBouncer instance.",
           "x-is-advanced-field": false,
           "x-is-configurable": true,
@@ -269,9 +285,7 @@
         "user",
         "password",
         "host",
-        "port",
-        "pgbouncer_host",
-        "pgbouncer_port"
+        "port"
       ],
       "title": "CrunchyPostgresUserCredentials",
       "type": "object",
@@ -506,6 +520,13 @@
       ],
       "title": "Preset",
       "type": "object",
+      "x-custom-validators": [
+        {
+          "preset_validator": {
+            "exists": true
+          }
+        }
+      ],
       "x-description": "Select the resource preset used per service replica.",
       "x-is-advanced-field": false,
       "x-is-configurable": true,

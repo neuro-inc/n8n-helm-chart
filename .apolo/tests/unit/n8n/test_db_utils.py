@@ -1,5 +1,6 @@
 """Tests for database utility functions."""
 
+import pytest
 from apolo_apps_n8n.db_utils import parse_postgres_connection_string
 
 from apolo_app_types.protocols.common.secrets_ import ApoloSecret
@@ -188,3 +189,15 @@ class TestParsePostgresConnectionString:
         assert result["host"] == "localhost"
         assert result["port"] == 5432
         assert result["database"] == "mydb"
+
+    def test_missing_pgbouncer_host_is_rejected(self):
+        credentials = CrunchyPostgresUserCredentials(
+            user="myuser",
+            password=ApoloSecret(key="password-secret"),
+            host="localhost",
+            port=5432,
+            dbname="mydb",
+        )
+
+        with pytest.raises(ValueError, match="pgbouncer_host"):
+            parse_postgres_connection_string(credentials)

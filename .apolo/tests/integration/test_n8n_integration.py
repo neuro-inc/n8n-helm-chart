@@ -223,7 +223,10 @@ async def test_helm_template_with_generated_values_standalone(
                 {"host": "n8n--test-app-id.apps.some.org.neu.ro", "paths": ["/"]}
             ],
             "annotations": {
-                "traefik.ingress.kubernetes.io/router.middlewares": "platform-platform-control-plane-ingress-auth@kubernetescrd"  # noqa: E501
+                "traefik.ingress.kubernetes.io/router.middlewares": (
+                    "platform-platform-control-plane-ingress-auth@kubernetescrd,"
+                    "platform-platform-control-plane-token-filter@kubernetescrd"
+                )
             },
             "grpc": {"enabled": False},
         },
