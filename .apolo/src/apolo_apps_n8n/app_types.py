@@ -1,7 +1,7 @@
 import enum
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, field_validator
 
 from apolo_app_types.helm.utils.storage import get_app_data_files_relative_path_url
 from apolo_app_types.protocols.common import (
@@ -145,6 +145,17 @@ class MainApplicationConfig(AbstractAppFieldType):
         ).as_json_schema_extra(),
     )
     persistence: N8nVolume | None = Field(default=N8nVolume())
+
+    @field_validator("replica_scaling", mode="before")
+    @classmethod
+    def _validate_autoscaling(cls, value: Any) -> Any:
+        if isinstance(value, dict) and (
+            value.get("__type__") == "AutoscalingHPA"
+            or "max_replicas" in value
+            or "min_replicas" in value
+        ):
+            return AutoscalingHPA.model_validate(value)
+        return value
 
 
 class WorkerConfig(AbstractAppFieldType):

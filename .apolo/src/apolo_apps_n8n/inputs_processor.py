@@ -15,6 +15,7 @@ from apolo_app_types.helm.apps.common import (
     gen_extra_values,
     get_component_values,
     get_preset,
+    get_resource_pools_for_preset,
 )
 from apolo_app_types.protocols.common import (
     AutoscalingHPA,
@@ -82,8 +83,10 @@ class N8nAppChartValueProcessor(BaseChartValueProcessor[N8nAppInputs]):
 
     async def preset_to_values(self, preset: Preset) -> dict[str, t.Any]:
         apolo_preset = get_preset(self.client, preset.name)
+        resource_pools = get_resource_pools_for_preset(self.client, preset.name)
         values = t.cast(
-            dict[str, t.Any], await get_component_values(apolo_preset, preset.name)
+            dict[str, t.Any],
+            await get_component_values(apolo_preset, preset.name, resource_pools),
         )
         values["podLabels"] = values["labels"]
         values["deploymentLabels"] = values["labels"]
